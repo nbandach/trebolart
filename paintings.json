@@ -1,0 +1,64 @@
+{
+  "paintings": [
+    {
+      "id": 1,
+      "title_ca": "L'Alba de Coma Pedrosa",
+      "title_en": "Dawn over Coma Pedrosa",
+      "title_es": "El Amanecer de Coma Pedrosa",
+      "technique": "acrylic",
+      "width_cm": 40,
+      "height_cm": 30,
+      "price_eur": 49,
+      "image": "images/Painting Andorra Mountains 1.jpg",
+      "sold": false
+    },
+    {
+      "id": 2,
+      "title_ca": "Trèvols al Riu Valira",
+      "title_en": "Clovers by the Valira River",
+      "title_es": "Tréboles junto al Río Valira",
+      "technique": "oil",
+      "width_cm": 50,
+      "height_cm": 40,
+      "price_eur": 49,
+      "image": "images/Pyrenees Andorra Painting with Clovers.jpg",
+      "sold": false
+    },
+    {
+      "id": 3,
+      "title_ca": "La Vall d'Incles Daurada",
+      "title_en": "Golden Vall d'Incles",
+      "title_es": "El Valle de Incles Dorado",
+      "technique": "acrylic",
+      "width_cm": 60,
+      "height_cm": 40,
+      "price_eur": 49,
+      "image": "images/Lucky Mountains Pyrenees.jpg",
+      "sold": false
+    },
+    {
+      "id": 4,
+      "title_ca": "Llum entre Pics de Soldeu",
+      "title_en": "Light between Soldeu Peaks",
+      "title_es": "Luz entre Picos de Soldeu",
+      "technique": "oil",
+      "width_cm": 50,
+      "height_cm": 35,
+      "price_eur": 49,
+      "image": "images/Lucky Pyrenees Painting.jpg",
+      "sold": false
+    },
+    {
+      "id": 5,
+      "title_ca": "Bosc de Sorteny al Capvespre",
+      "title_en": "Sorteny Forest at Dusk",
+      "title_es": "Bosque de Sorteny al Atardecer",
+      "technique": "acrylic",
+      "width_cm": 45,
+      "height_cm": 35,
+      "price_eur": 49,
+      "image": "images/Painting Mountains.jpg",
+      "sold": false
+    }
+  ]
+}

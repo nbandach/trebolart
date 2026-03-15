@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrebolArt — Admin</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☘</text></svg>">
+  <style>
+    :root { --green: #2D5016; --cream: #F5F0E8; --gold: #C9A227; --brown: #8B6914; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--cream); color: #1a1a1a; }
+
+    .admin-header { background: var(--green); color: var(--cream); padding: 1rem 2rem; display: flex; align-items: center; gap: 0.5rem; }
+    .admin-header h1 { font-size: 1.3rem; }
+    .admin-header .clover { color: var(--gold); font-size: 1.4rem; }
+
+    /* PIN screen */
+    .pin-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; gap: 1rem; }
+    .pin-screen h2 { color: var(--green); }
+    .pin-screen input { padding: 0.7rem 1rem; font-size: 1.2rem; border: 2px solid #ccc; border-radius: 6px; text-align: center; width: 180px; letter-spacing: 6px; }
+    .pin-screen input:focus { outline: none; border-color: var(--green); }
+    .pin-screen button { padding: 0.7rem 2rem; background: var(--green); color: var(--cream); border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; }
+    .pin-screen .error { color: #c0392b; font-size: 0.9rem; min-height: 1.3rem; }
+
+    /* Admin panel */
+    .admin-panel { display: none; max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+    .admin-panel.show { display: block; }
+
+    h2 { color: var(--green); margin-bottom: 1rem; }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 1.5rem; }
+    .form-grid.three-col { grid-template-columns: 1fr 1fr 1fr; }
+    .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.85rem; font-weight: 600; color: #555; }
+    input, select { padding: 0.55rem 0.7rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; }
+    input:focus, select:focus { outline: none; border-color: var(--green); }
+
+    .checkbox-group { flex-direction: row; align-items: center; gap: 0.5rem; margin-top: 0.3rem; }
+    .checkbox-group input { width: auto; }
+
+    .btn { padding: 0.65rem 1.5rem; border: none; border-radius: 6px; font-size: 0.95rem; cursor: pointer; font-weight: 600; }
+    .btn-primary { background: var(--green); color: var(--cream); }
+    .btn-danger { background: #c0392b; color: #fff; }
+    .btn-secondary { background: #777; color: #fff; }
+    .btn:hover { opacity: 0.9; }
+    .btn-row { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; margin-bottom: 2rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    th { background: var(--green); color: var(--cream); padding: 0.6rem 0.8rem; text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    td { padding: 0.6rem 0.8rem; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+    tr:last-child td { border-bottom: none; }
+    td img { width: 60px; height: 40px; object-fit: cover; border-radius: 4px; }
+    .sold-badge { background: #c0392b; color: #fff; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
+    .available-badge { background: var(--green); color: #fff; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
+    .action-btn { padding: 0.3rem 0.6rem; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+    .edit-btn { background: var(--gold); color: #fff; }
+    .delete-btn { background: #c0392b; color: #fff; margin-left: 0.3rem; }
+
+    /* JSON output */
+    .json-output { background: #1a1a1a; color: #7ec87e; padding: 1rem; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-all; max-height: 400px; overflow-y: auto; margin-top: 1rem; }
+    .copy-msg { color: var(--green); font-weight: 600; font-size: 0.9rem; margin-top: 0.5rem; min-height: 1.3rem; }
+
+    @media (max-width: 600px) {
+      .form-grid, .form-grid.three-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <span class="clover">☘</span>
+    <h1>TrebolArt Admin</h1>
+  </header>
+
+  <!-- PIN Screen -->
+  <div class="pin-screen" id="pin-screen">
+    <h2>☘ Enter PIN</h2>
+    <input type="password" id="pin-input" maxlength="4" placeholder="····" autofocus>
+    <button onclick="checkPin()">Enter</button>
+    <p class="error" id="pin-error"></p>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="admin-panel" id="admin-panel">
+
+    <h2>Add / Edit Painting</h2>
+    <form id="painting-form">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Image filename (in images/ folder)</label>
+          <input type="text" id="f-image" placeholder="my-painting.jpg" required>
+        </div>
+        <div class="form-group">
+          <label>Title — Català</label>
+          <input type="text" id="f-title-ca" placeholder="Muntanyes d'Andorra" required>
+        </div>
+        <div class="form-group">
+          <label>Title — English</label>
+          <input type="text" id="f-title-en" placeholder="Andorra Mountains" required>
+        </div>
+        <div class="form-group">
+          <label>Title — Español</label>
+          <input type="text" id="f-title-es" placeholder="Montañas de Andorra" required>
+        </div>
+        <div class="form-group">
+          <label>Technique</label>
+          <select id="f-technique">
+            <option value="acrylic">Acrylic</option>
+            <option value="oil">Oil</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid three-col">
+        <div class="form-group">
+          <label>Width (cm)</label>
+          <input type="number" id="f-width" min="1" required>
+        </div>
+        <div class="form-group">
+          <label>Height (cm)</label>
+          <input type="number" id="f-height" min="1" required>
+        </div>
+        <div class="form-group">
+          <label>Price (€)</label>
+          <input type="number" id="f-price" min="1" required>
+        </div>
+      </div>
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="f-sold">
+        <label for="f-sold">Sold</label>
+      </div>
+      <br>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" id="form-submit-btn">Add Painting</button>
+        <button type="button" class="btn btn-secondary" id="cancel-edit-btn" style="display:none" onclick="cancelEdit()">Cancel Edit</button>
+      </div>
+    </form>
+
+    <h2>Current Paintings</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Img</th>
+            <th>Title (CA)</th>
+            <th>Technique</th>
+            <th>Size</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="paintings-table"></tbody>
+      </table>
+    </div>
+
+    <h2>Export paintings.json</h2>
+    <p style="font-size:0.9rem;color:#666;margin-bottom:0.5rem;">Copy this JSON and replace your <code>paintings.json</code> file.</p>
+    <button class="btn btn-primary" onclick="copyJson()">Copy JSON to Clipboard</button>
+    <p class="copy-msg" id="copy-msg"></p>
+    <div class="json-output" id="json-output"></div>
+  </div>
+
+  <script>
+    const CORRECT_PIN = '2025';
+    let paintings = [];
+
+    /* --- PIN --- */
+    document.getElementById('pin-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') checkPin();
+    });
+
+    function checkPin() {
+      const val = document.getElementById('pin-input').value;
+      if (val === CORRECT_PIN) {
+        document.getElementById('pin-screen').style.display = 'none';
+        document.getElementById('admin-panel').classList.add('show');
+        loadData();
+      } else {
+        document.getElementById('pin-error').textContent = 'Incorrect PIN';
+      }
+    }
+
+    /* --- Load data --- */
+    async function loadData() {
+      try {
+        const res = await fetch('paintings.json');
+        const data = await res.json();
+        paintings = data.paintings;
+      } catch {
+        paintings = [];
+      }
+      render();
+    }
+
+    /* --- Render --- */
+    function render() {
+      renderTable();
+      renderJson();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('paintings-table');
+      tbody.innerHTML = paintings.map(p => `
+        <tr>
+          <td><img src="${p.image}" alt=""></td>
+          <td>${p.title_ca}</td>
+          <td>${p.technique}</td>
+          <td>${p.width_cm}×${p.height_cm}</td>
+          <td>${p.price_eur}€</td>
+          <td>${p.sold ? '<span class="sold-badge">Sold</span>' : '<span class="available-badge">Available</span>'}</td>
+          <td>
+            <button class="action-btn edit-btn" onclick="editPainting(${p.id})">Edit</button>
+            <button class="action-btn delete-btn" onclick="deletePainting(${p.id})">Del</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function renderJson() {
+      const json = JSON.stringify({ paintings }, null, 2);
+      document.getElementById('json-output').textContent = json;
+    }
+
+    /* --- Add / Edit --- */
+    document.getElementById('painting-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('edit-id').value;
+      const painting = {
+        id: editId ? parseInt(editId) : (paintings.length ? Math.max(...paintings.map(p => p.id)) + 1 : 1),
+        title_ca: document.getElementById('f-title-ca').value,
+        title_en: document.getElementById('f-title-en').value,
+        title_es: document.getElementById('f-title-es').value,
+        technique: document.getElementById('f-technique').value,
+        width_cm: parseInt(document.getElementById('f-width').value),
+        height_cm: parseInt(document.getElementById('f-height').value),
+        price_eur: parseInt(document.getElementById('f-price').value),
+        image: 'images/' + document.getElementById('f-image').value,
+        sold: document.getElementById('f-sold').checked
+      };
+
+      if (editId) {
+        const idx = paintings.findIndex(p => p.id === parseInt(editId));
+        if (idx !== -1) paintings[idx] = painting;
+      } else {
+        paintings.push(painting);
+      }
+
+      document.getElementById('painting-form').reset();
+      document.getElementById('edit-id').value = '';
+      document.getElementById('form-submit-btn').textContent = 'Add Painting';
+      document.getElementById('cancel-edit-btn').style.display = 'none';
+      render();
+    });
+
+    function editPainting(id) {
+      const p = paintings.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('edit-id').value = p.id;
+      document.getElementById('f-image').value = p.image.replace('images/', '');
+      document.getElementById('f-title-ca').value = p.title_ca;
+      document.getElementById('f-title-en').value = p.title_en;
+      document.getElementById('f-title-es').value = p.title_es;
+      document.getElementById('f-technique').value = p.technique;
+      document.getElementById('f-width').value = p.width_cm;
+      document.getElementById('f-height').value = p.height_cm;
+      document.getElementById('f-price').value = p.price_eur;
+      document.getElementById('f-sold').checked = p.sold;
+      document.getElementById('form-submit-btn').textContent = 'Save Changes';
+      document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      document.getElementById('painting-form').reset();
+      document.getElementById('edit-id').value = '';
+      document.getElementById('form-submit-btn').textContent = 'Add Painting';
+      document.getElementById('cancel-edit-btn').style.display = 'none';
+    }
+
+    function deletePainting(id) {
+      if (!confirm('Delete this painting?')) return;
+      paintings = paintings.filter(p => p.id !== id);
+      render();
+    }
+
+    /* --- Copy JSON --- */
+    function copyJson() {
+      const json = JSON.stringify({ paintings }, null, 2);
+      navigator.clipboard.writeText(json).then(() => {
+        document.getElementById('copy-msg').textContent = '✓ Copied to clipboard!';
+        setTimeout(() => document.getElementById('copy-msg').textContent = '', 3000);
+      });
+    }
+  </script>
+</body>
+</html>
